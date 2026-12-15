@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English to Bangla Translator</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hind Siliguri','Inter',sans-serif;background:#eef2ff;min-height:100vh;padding:20px 12px}
+.wrap{max-width:720px;margin:0 auto}
+header{text-align:center;margin:18px 0 20px}
+header h1{font-size:32px;color:#1e1b4b;line-height:1.2}
+header p{color:#6366f1;font-weight:600;margin-top:6px}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-bottom:16px}
+label{font-weight:700;color:#334155;display:block;margin-bottom:8px}
+textarea{width:100%;min-height:140px;border:2px solid #e2e8f0;border-radius:14px;padding:14px;font-size:18px;font-family:inherit;outline:none;resize:vertical}
+textarea:focus{border-color:#6366f1}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#eef2ff;border:1px solid #c7d2fe;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:14px}
+.small{border:1px solid #e2e8f0;background:#fff;padding:8px 12px;border-radius:10px;cursor:pointer}
+#translate{width:100%;background:linear-gradient(90deg,#6366f1,#8b5cf6);color:#fff;border:0;padding:16px;border-radius:14px;font-size:20px;font-weight:700;cursor:pointer;margin:4px 0}
+#translate:disabled{opacity:.6}
+.output{min-height:120px;background:#f8fafc;border-radius:14px;padding:18px;font-size:24px;line-height:1.6;color:#0f172a}
+.muted{color:#64748b;font-size:15px}
+.actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.actions button{flex:1;padding:12px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-weight:600}
+footer{text-align:center;color:#64748b;font-size:13px;margin:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>English to Bangla Translator</h1><p>ইংরেজি থেকে বাংলা অনুবাদ করুন</p></header>
+<div class="card">
+<label>✍️ English লিখুন</label>
+<textarea id="input" placeholder="Type English here... / এখানে ইংরেজি লিখুন...">How are you?</textarea>
+<div class="row"><div class="chips">
+<span class="chip" onclick="setText('How are you?')">How are you?</span>
+<span class="chip" onclick="setText('I love my family')">I love my family</span>
+<span class="chip" onclick="setText('What is your name?')">What is your name?</span>
+<span class="chip" onclick="setText('Good morning')">Good morning</span>
+</div><span id="count" class="muted">0 অক্ষর</span></div>
+<div class="row"><button class="small" onclick="clearAll()">🗑️ Clear</button><button class="small" onclick="pasteText()">📋 Paste</button></div>
+</div>
+<button id="translate" onclick="doTranslate()">Translate → অনুবাদ করুন</button>
+<div class="card">
+<label>🇧🇩 বাংলা অনুবাদ</label>
+<div id="output" class="output"><span class="muted">অনুবাদ এখানে দেখা যাবে...</span></div>
+<div class="actions"><button onclick="copyText()">📋 Copy</button><button onclick="speakText()">🔊 শুনুন</button></div>
+<p id="status" class="muted" style="margin-top:10px;text-align:center"></p>
+</div>
+<footer>Made with ❤️ | Free • No Login Needed</footer>
+</div>
+<script>
+const input=document.getElementById('input'),output=document.getElementById('output'),count=document.getElementById('count'),status=document.getElementById('status'),btn=document.getElementById('translate');
+function updateCount(){count.textContent=input.value.length+' অক্ষর';}
+input.addEventListener('input',updateCount);updateCount();
+function setText(t){input.value=t;updateCount();}
+function clearAll(){input.value='';output.innerHTML='<span class="muted">অনুবাদ এখানে দেখা যাবে...</span>';status.textContent='';updateCount();}
+async function pasteText(){try{input.value=await navigator.clipboard.readText();updateCount();}catch(e){alert('Paste করতে Ctrl+V চাপুন');}}
+async function doTranslate(){
+ const text=input.value.trim();
+ if(!text){alert('আগে ইংরেজি লিখুন!');return;}
+ btn.disabled=true;btn.textContent='অনুবাদ হচ্ছে... ⏳';status.textContent='';
+ try{
+  const res=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=en|bn');
+  const data=await res.json();
+  const bn=data.responseData.translatedText;
+  output.textContent=bn;status.textContent='✅ অনুবাদ হয়ে গেছে';
+ }catch(e){output.innerHTML='<span style="color:red">ইন্টারনেট সমস্যা, আবার চেষ্টা করুন</span>';}
+ btn.disabled=false;btn.textContent='Translate → অনুবাদ করুন';
+}
+function copyText(){const t=output.textContent;if(!t||t.includes('অনুবাদ এখানে'))return alert('আগে অনুবাদ করুন');navigator.clipboard.writeText(t);alert('Copy হয়ে গেছে!');}
+function speakText(){const t=output.textContent;if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang='bn-IN';speechSynthesis.speak(u);}
+</script>
+</body>
+</html>
